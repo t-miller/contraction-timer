@@ -72,9 +72,13 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "./dist"
+          # Expo's web export places package assets (icon fonts, navigation
+          # images) under assets/node_modules/.pnpm/...; without this the
+          # action drops every dot-prefixed path and those assets 404.
+          include-hidden-files: true
 
   deploy:
     permissions:
@@ -89,3 +93,18 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      # Fails the run if package assets are missing from the live site
+      # (e.g. the Ionicons font used by the tab bar).
+      - name: Smoke-test deployed icon font
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          origin=$(echo "$PAGE_URL" | grep -oE '^https?://[^/]+')
+          bundle=$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "$PAGE_URL" | grep -oE '/[^"]*_expo/static/js/web/[^"]+\.js' | head -1)
+          test -n "$bundle" || { echo "::error::No JS bundle referenced by $PAGE_URL"; exit 1; }
+          font=$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "$origin$bundle" | grep -oE '"/[^"]*/Ionicons\.[0-9a-f]+\.ttf"' | tr -d '"' | head -1)
+          test -n "$font" || { echo "::error::Ionicons font not referenced by $bundle"; exit 1; }
+          curl -fsS -o /dev/null --retry 5 --retry-delay 10 --retry-all-errors "$origin$font" || { echo "::error::Icon font not served: $origin$font"; exit 1; }
+          echo "OK: $origin$font"

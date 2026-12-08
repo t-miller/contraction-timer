@@ -22,7 +22,7 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']} testID="settings-screen">
-      <StatusBar barStyle={colors.statusBar} backgroundColor={colors.background} />
+      <StatusBar barStyle={colors.statusBar} />
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header" aria-level={1}>Settings</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Customize your experience</Text>

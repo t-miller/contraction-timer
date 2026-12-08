@@ -105,7 +105,7 @@ export function SavedSetsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']} testID="saved-sets-screen">
-      <StatusBar barStyle={colors.statusBar} backgroundColor={colors.background} />
+      <StatusBar barStyle={colors.statusBar} />
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header" aria-level={1}>Saved Sets</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
